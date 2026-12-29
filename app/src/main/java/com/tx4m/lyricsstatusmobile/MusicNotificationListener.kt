@@ -82,7 +82,7 @@ class MusicNotificationListener : NotificationListenerService() {
         val oldArtist = prefs.getString(KEY_ARTIST, "").orEmpty()
         val oldLyrics = prefs.getString(KEY_LYRICS, "").orEmpty()
         if (title.equals(oldTitle, true) && artist.equals(oldArtist, true) &&
-            oldLyrics.isNotBlank() && oldLyrics != "Đang tìm lời bài hát…"
+            oldLyrics.isNotBlank()
         ) return
 
         prefs.edit()
