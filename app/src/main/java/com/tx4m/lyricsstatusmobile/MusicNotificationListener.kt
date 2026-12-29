@@ -145,7 +145,7 @@ class MusicNotificationListener : NotificationListenerService() {
     }
 
     private fun parseLrc(raw: String): List<LyricLine> {
-        val regex = Regex("""\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?]""")
+        val regex = Regex("""\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?]""")
         return raw.lineSequence().flatMap { row ->
             val matches = regex.findAll(row).toList()
             if (matches.isEmpty()) emptySequence() else {
