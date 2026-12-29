@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private lateinit var permissionStatus: TextView
     private lateinit var track: TextView
     private lateinit var lyrics: TextView
+    private lateinit var currentLine: TextView
     private lateinit var toggleButton: Button
 
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -26,7 +27,8 @@ class MainActivity : Activity() {
                 MusicNotificationListener.KEY_ENABLED,
                 MusicNotificationListener.KEY_TITLE,
                 MusicNotificationListener.KEY_ARTIST,
-                MusicNotificationListener.KEY_LYRICS
+                MusicNotificationListener.KEY_LYRICS,
+                MusicNotificationListener.KEY_CURRENT_LINE
             )
         ) {
             runOnUiThread { if (::status.isInitialized) refreshUi() }
@@ -72,9 +74,14 @@ class MainActivity : Activity() {
             textSize = 18f
             setPadding(0, dp(16), 0, dp(12))
         }
+        currentLine = TextView(this).apply {
+            textSize = 21f
+            setPadding(0, dp(16), 0, dp(8))
+            text = "Lời đang phát sẽ xuất hiện tại đây."
+        }
         lyrics = TextView(this).apply {
-            textSize = 15f
-            setPadding(0, dp(12), 0, dp(24))
+            textSize = 13f
+            setPadding(0, dp(8), 0, dp(24))
         }
         val permissionButton = Button(this).apply {
             text = "MỞ CÀI ĐẶT QUYỀN THÔNG BÁO"
@@ -99,7 +106,7 @@ class MainActivity : Activity() {
             text = "LÀM MỚI HIỂN THỊ"
             setOnClickListener { refreshUi() }
         }
-        listOf(heading, status, permissionStatus, permissionButton, toggleButton, refreshButton, track, lyrics)
+        listOf(heading, status, permissionStatus, permissionButton, toggleButton, refreshButton, track, currentLine, lyrics)
             .forEach { view ->
                 val params = if (view is Button) {
                     LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
@@ -137,9 +144,12 @@ class MainActivity : Activity() {
             "Bài hát: $title\nNghệ sĩ: " + artist.ifBlank { "Không rõ" }
         }
 
+        val activeLine = prefs.getString(MusicNotificationListener.KEY_CURRENT_LINE, "").orEmpty()
+        currentLine.text = if (activeLine.isBlank()) "Chưa có câu lời đang phát." else "♫  $activeLine"
+
         val lyricText = prefs.getString(MusicNotificationListener.KEY_LYRICS, "").orEmpty()
         lyrics.text = if (lyricText.isBlank()) {
-            "Lời bài hát sẽ hiển thị tại đây khi tìm được dữ liệu phù hợp. Cần kết nối Internet để tra cứu."
+            "Lời đồng bộ sẽ hiển thị khi tìm được dữ liệu phù hợp."
         } else {
             "LỜI BÀI HÁT\n\n$lyricText"
         }
