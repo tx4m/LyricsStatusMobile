@@ -33,27 +33,30 @@ class MusicNotificationListener : NotificationListenerService() {
         }.start()
     }
 
-    private fun findLyrics(title: String, artist: String): String? = try {
-        val q = URLEncoder.encode("$title $artist", "UTF-8")
-        val c = URL("https://lrclib.net/api/search?q=$q").openConnection() as HttpURLConnection
-        c.connectTimeout = 8000
-        c.readTimeout = 8000
-        c.setRequestProperty("User-Agent", "LyricsStatusMobile/0.1")
-        val json = c.inputStream.bufferedReader().use { it.readText() }
-        c.disconnect()
-        val arr = JSONArray(json)
-        if (arr.length() == 0) return null
-        var chosen = arr.getJSONObject(0)
-        for (i in 0 until arr.length()) {
-            val item = arr.getJSONObject(i)
-            if (item.optString("trackName").equals(title, true)) { chosen = item; break }
-        }
-        val synced = chosen.optString("syncedLyrics")
-        val plain = chosen.optString("plainLyrics")
-        when {
-            synced.isNotBlank() && synced != "null" -> synced
-            plain.isNotBlank() && plain != "null" -> plain
-            else -> null
-        }
-    } catch (_: Exception) { null }
+    private fun findLyrics(title: String, artist: String): String? {
+        return try {
+            val q = URLEncoder.encode("$title $artist", "UTF-8")
+            val c = URL("https://lrclib.net/api/search?q=$q").openConnection() as HttpURLConnection
+            c.connectTimeout = 8000
+            c.readTimeout = 8000
+            c.setRequestProperty("User-Agent", "LyricsStatusMobile/0.1")
+            val json = c.inputStream.bufferedReader().use { it.readText() }
+            c.disconnect()
+            val arr = JSONArray(json)
+            if (arr.length() == 0) null else {
+                var chosen = arr.getJSONObject(0)
+                for (i in 0 until arr.length()) {
+                    val item = arr.getJSONObject(i)
+                    if (item.optString("trackName").equals(title, true)) { chosen = item; break }
+                }
+                val synced = chosen.optString("syncedLyrics")
+                val plain = chosen.optString("plainLyrics")
+                when {
+                    synced.isNotBlank() && synced != "null" -> synced
+                    plain.isNotBlank() && plain != "null" -> plain
+                    else -> null
+                }
+            }
+        } catch (_: Exception) { null }
+    }
 }
