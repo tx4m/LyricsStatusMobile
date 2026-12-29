@@ -112,16 +112,17 @@ class MusicNotificationListener : NotificationListenerService() {
         var connection: HttpURLConnection? = null
         return try {
             val query = URLEncoder.encode("$title $artist", Charsets.UTF_8.name())
-            connection = (URL(LRCLIB_SEARCH_URL + query).openConnection() as HttpURLConnection).apply {
+            val conn = (URL(LRCLIB_SEARCH_URL + query).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("User-Agent", "LyricsStatusMobile/0.2 (Android)")
             }
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            connection = conn
+            if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
 
-            val response = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val response = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             val results = JSONArray(response)
             if (results.length() == 0) return null
 
@@ -133,6 +134,7 @@ class MusicNotificationListener : NotificationListenerService() {
             for (i in 0 until results.length()) {
                 val item = results.optJSONObject(i) ?: continue
                 val candidateTitle = normalize(item.optString("trackName"))
+                if (candidateTitle.isBlank()) continue
                 val candidateArtist = normalize(item.optString("artistName"))
                 var score = 0
                 if (candidateTitle == normalizedTitle) score += 100
